@@ -78,7 +78,6 @@ export default function PointerControls({
             target={target}
             enableDamping
             dampingFactor={0.08}
-            enabled={process.env.NODE_ENV !== 'production'}
             enableZoom
             enablePan
             enableRotate
