@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Group } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
+import { createModelLoader } from "../core/model-decoders";
 import { replaceTransmissiveMaterials } from "../core/transmission-fallback";
 
 type LoadingStage = "downloading" | "decoding" | "ready" | "error";
@@ -19,6 +18,10 @@ export function useModelLoader(url: string) {
         const controller = new AbortController();
 
         async function load() {
+            // Created before the download so the texture transcoder
+            // is fetched in parallel with the model.
+            const decoders = createModelLoader();
+
             try {
                 setStage("downloading");
                 setLoaded(0);
@@ -75,9 +78,7 @@ export function useModelLoader(url: string) {
                     offset += chunk.byteLength;
                 }
 
-                const loader = new GLTFLoader();
-
-                const gltf = await loader.parseAsync(
+                const gltf = await decoders.loader.parseAsync(
                     buffer.buffer,
                     new URL(".", response.url).href
                 );
@@ -98,6 +99,10 @@ export function useModelLoader(url: string) {
                 );
 
                 setStage("error");
+            } finally {
+                // Textures are transcoded during parsing; the worker
+                // pool is not needed afterwards.
+                decoders.dispose();
             }
         }
 
