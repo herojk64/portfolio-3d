@@ -56,8 +56,6 @@ export default function AmbientMotion({
                 object.material = original;
                 material.dispose();
             });
-
-            console.log("[AmbientMotion] Animated:", object.name);
         });
 
         if (!materials.current.length) {

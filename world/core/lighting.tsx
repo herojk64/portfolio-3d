@@ -1,19 +1,40 @@
 "use client";
 
 import { Environment } from "@react-three/drei";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { PointLight } from "three";
 
+import { ENVIRONMENT_URL } from "../config/assets";
 
 export default function Lighting() {
 
     const accentLight = useRef<PointLight>(null);
+    const reducedMotion = useRef(false);
+
+    // Track the preference with a listener instead of querying it every frame.
+    useEffect(() => {
+        const media = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        const handleChange = () => {
+            reducedMotion.current = media.matches;
+        };
+
+        handleChange();
+
+        media.addEventListener("change", handleChange);
+
+        return () => {
+            media.removeEventListener("change", handleChange);
+        };
+    }, []);
 
     useFrame(({ clock }) => {
         if (!accentLight.current) return;
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (reducedMotion.current) {
             accentLight.current.intensity = 3;
             return;
         }
@@ -29,7 +50,7 @@ export default function Lighting() {
     return (
         <>
             <Environment
-                files="/environment/modern_buildings_night_1k.hdr"
+                files={ENVIRONMENT_URL}
                 background
                 environmentIntensity={0.1}
                 backgroundIntensity={0.15}

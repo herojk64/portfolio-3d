@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import type { Group } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
+import { replaceTransmissiveMaterials } from "../core/transmission-fallback";
+
 type LoadingStage = "downloading" | "decoding" | "ready" | "error";
 
 export function useModelLoader(url: string) {
@@ -81,6 +83,10 @@ export function useModelLoader(url: string) {
                 );
 
                 if (controller.signal.aborted) return;
+
+                // Before the scene mounts, so warmup compiles the final
+                // materials and the transmission pass is never created.
+                replaceTransmissiveMaterials(gltf.scene);
 
                 setScene(gltf.scene);
                 setStage("ready");

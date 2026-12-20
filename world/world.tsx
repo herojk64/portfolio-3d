@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { Canvas } from "@react-three/fiber";
+import { useEnvironment } from "@react-three/drei";
 
 import FoggedWindow from "./effects/fogged-window/fogged-window";
 import ExperienceScreen from "./screens/experience-screen";
@@ -25,6 +26,7 @@ import AmbientMotion from "./core/ambient-motion";
 
 import ScreenRenderer from "./screens/screen-renderer";
 
+import { ENVIRONMENT_URL, MODEL_URL } from "./config/assets";
 import { CAMERA_VIEWS } from "./config/camera-views";
 import { useModelLoader } from "./hooks/use-model-loader";
 import { useWorld } from "./providers/world-provider";
@@ -44,7 +46,14 @@ export default function World() {
     const [renderError, setRenderError] =
         useState<string | null>(null);
 
-    const model = useModelLoader("/models/developer-world.glb");
+    const model = useModelLoader(MODEL_URL);
+
+    // Fetch the HDR alongside the model. <Environment> reads the same
+    // loader cache, so it no longer waits for the model to finish first.
+    // Client-only: runs in an effect, never during server rendering.
+    useEffect(() => {
+        useEnvironment.preload({ files: ENVIRONMENT_URL });
+    }, []);
 
     const handleReady = useCallback(() => {
         setReady(true);
@@ -87,7 +96,6 @@ export default function World() {
 
             {model.scene && (
                 <Canvas
-                    shadows
                     frameloop={renderReady ? "always" : "never"}
                     dpr={[1, 1.5]}
                     camera={{

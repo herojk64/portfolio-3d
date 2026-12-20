@@ -111,8 +111,6 @@ export default function ScreenRenderer({
                 material.dispose();
                 texture.dispose();
             });
-
-            console.log(`[ScreenRenderer] ${name} → ${type}`);
         });
 
         return () => {
