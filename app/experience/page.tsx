@@ -1,8 +1,9 @@
 import { experienceMetadata } from "../_meta/experience";
 import { EXPERIENCE } from "@/data/experience";
+import { profile } from "@/data/profile";
+import type { Metadata } from "next";
 
-export const metadata = experienceMetadata;
-
+export const metadata: Metadata = experienceMetadata;
 export default function ExperiencePage() {
     return (
         <article
@@ -11,60 +12,84 @@ export default function ExperiencePage() {
         >
             <header>
                 <h1 id="experience-heading">
-                    Professional Experience
+                    Professional Experience — {profile.name}
                 </h1>
 
                 <p>
-                    Professional software engineering experience
-                    and career history of Amit Dhakal.
+                    Explore the professional journey of {profile.name},
+                    including employment history, engineering
+                    responsibilities, technical contributions and
+                    technologies used throughout each role.
                 </p>
             </header>
 
-            {EXPERIENCE.map((experience) => (
-                <section key={experience.id}>
-                    <header>
-                        <h2>{experience.role}</h2>
-                        <p>{experience.company}</p>
-                        <p>{experience.location}</p>
+            <ol>
+                {EXPERIENCE.map((experience) => (
+                    <li key={experience.id}>
+                        <section
+                            aria-labelledby={`experience-${experience.id}`}
+                        >
+                            <header>
+                                <h2 id={`experience-${experience.id}`}>
+                                    {experience.role} at {experience.company}
+                                </h2>
 
-                        <p>
-                            <time dateTime={experience.startDate}>
-                                {experience.startDate}
-                            </time>
+                                <p>{experience.location}</p>
 
-                            {" — "}
+                                <p>
+                                    <time dateTime={experience.startDate}>
+                                        {experience.startDate}
+                                    </time>
 
-                            {experience.endDate ? (
-                                <time dateTime={experience.endDate}>
-                                    {experience.endDate}
-                                </time>
-                            ) : (
-                                "Present"
+                                    {" — "}
+
+                                    {experience.endDate ? (
+                                        <time dateTime={experience.endDate}>
+                                            {experience.endDate}
+                                        </time>
+                                    ) : (
+                                        "Present"
+                                    )}
+                                </p>
+                            </header>
+
+                            <p>{experience.summary}</p>
+
+                            {experience.responsibilities.length > 0 && (
+                                <>
+                                    <h3>Key Responsibilities</h3>
+
+                                    <ul>
+                                        {experience.responsibilities.map(
+                                            (responsibility) => (
+                                                <li key={responsibility}>
+                                                    {responsibility}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                </>
                             )}
-                        </p>
-                    </header>
 
-                    <p>{experience.summary}</p>
+                            {experience.technologies.length > 0 && (
+                                <>
+                                    <h3>Technologies Used</h3>
 
-                    <h3>Responsibilities</h3>
-
-                    <ul>
-                        {experience.responsibilities.map((item) => (
-                            <li key={item}>{item}</li>
-                        ))}
-                    </ul>
-
-                    <h3>Technologies</h3>
-
-                    <ul>
-                        {experience.technologies.map((technology) => (
-                            <li key={technology}>
-                                {technology}
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            ))}
+                                    <ul>
+                                        {experience.technologies.map(
+                                            (technology) => (
+                                                <li key={technology}>
+                                                    {technology}
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                </>
+                            )}
+                        </section>
+                    </li>
+                ))}
+            </ol>
         </article>
     );
 }

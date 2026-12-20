@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import { projectsMetadata } from "../_meta/projects";
 import { PROJECTS } from "@/data/projects";
 
-export const metadata = projectsMetadata;
+export const metadata: Metadata = projectsMetadata;
 
 export default function ProjectsPage() {
     return (

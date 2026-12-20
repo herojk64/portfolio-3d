@@ -24,6 +24,10 @@ export default function Introduction() {
             <p className="mt-4 max-w-lg text-xs leading-relaxed text-metallic md:text-sm">
                 {profile.philosophy}
             </p>
+
+            <p className="sr-only">
+                {profile.summary}
+            </p>
         </section>
     );
 }
